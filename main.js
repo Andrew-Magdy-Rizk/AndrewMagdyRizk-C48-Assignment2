@@ -309,9 +309,16 @@ const server = http.createServer((req, res) => {
           res.end();
           return;
         }
-        user.name = data?.name;
-        user.email = data?.email;
-        user.age = data?.age;
+        const emailIsExist = fileData.find(
+          (user) => user.email === data.email && user.id !== id,
+        );
+        if (emailIsExist) {
+          res.writeHead(400, { "Content-Type": "application/json" });
+          res.write(JSON.stringify({ message: "Email already exist" }));
+          res.end();
+          return;
+        }
+        Object.assign(user, data);
 
         fs.writeFile(filePath, JSON.stringify(fileData), (err) => {
           // Handle Write Response
